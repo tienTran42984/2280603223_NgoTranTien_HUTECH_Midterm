@@ -1,6 +1,7 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { searchMovies } from "../services/movieService";
+// import { searchMovies } from "../services/movieService";
+import { searchProduct } from "../services/productService.js";
 
 function Navbar() {
     const navigate = useNavigate();
@@ -20,7 +21,7 @@ function Navbar() {
                 return;
             }
             try {
-                const { data } = await searchMovies(query);
+                const data = await searchProduct(query);
                 setResults(data.slice(0, 5));
             } catch (err) {
                 console.error(err);
@@ -58,11 +59,43 @@ function Navbar() {
     return (
         <nav className="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
             <div className="container">
-                <Link className="navbar-brand" to="/movies">MovieApp</Link>
-                <div className="navbar-nav">
-                    <Link className="nav-link" to="/movies">
-                        Genre
-                    </Link>
+                <Link className="navbar-brand" to="/products">Shopeẹ</Link>
+
+                <div className="navbar-item dropdown">
+                    <button className="nav-link dropdown-toggle btn btn-link text-light" data-bs-toggle="dropdown">
+                        Category
+                    </button>
+
+                    <ul className="dropdown-menu">
+                        <li>
+                            <button className="dropdown-item"
+                                onClick={() => navigate("/products")}>
+                                All
+                            </button>
+                        </li>
+
+                        <li>
+                            <button className="dropdown-item"
+                                onClick={() => navigate("/products?category=Laptop")}>
+                                Laptop
+                            </button>
+                        </li>
+
+                        <li>
+                            <button className="dropdown-item"
+                                onClick={() => navigate("/products?category=Phone")}>
+                                Phone
+                            </button>
+                        </li>
+
+                        <li>
+                            <button className="dropdown-item"
+                                onClick={() => navigate("/products?category=Tablet")}>
+                                Tablet
+                            </button>
+                        </li>
+
+                    </ul>
                 </div>
 
                 <div className="position-relative">
@@ -70,7 +103,7 @@ function Navbar() {
                         <input
                             className="form-control me-2"
                             type="search"
-                            placeholder="Search movies..."
+                            placeholder="Search products..."
                             value={query}
                             onChange={(e) => {
                                 setQuery(e.target.value);
@@ -84,18 +117,18 @@ function Navbar() {
                     {/* DROPDOWN */}
                     {results.length > 0 && (
                         <div className="position-absolute bg-white w-100 shadow rounded z-3">
-                            {results.map((movie) => (
+                            {results.map((product) => (
                                 <div
-                                    key={movie._id}
+                                    key={product.id}
                                     className="p-2 border-bottom"
                                     style={{ cursor: "pointer" }}
                                     onClick={() => {
-                                        navigate(`/movies/${movie._id}`);
+                                        navigate(`/products/${product.id}`);
                                         setResults([]);
                                         setQuery("");
                                     }}
                                 >
-                                    {movie.title}
+                                    {product.name}
                                 </div>
                             ))}
                         </div>

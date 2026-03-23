@@ -1,12 +1,21 @@
 import api from "../api/axios.js";
 
-export async function getProducts() {
-    const res = await api.get("/products")
+export async function getProducts(category) {
+    let url = "/products";
+    if (category) {
+        url += `?category=${category}`;
+    }
+    const res = await api.get(url);
     return res.data;
 }
 
 export async function getProductById(id) {
     const res = await api.get(`/products/${id}`)
+    return res.data
+}
+
+export async function searchProduct(query) {
+    const res = await api.get(`/products?search=${query}`)
     return res.data
 }
 
