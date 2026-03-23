@@ -3,11 +3,20 @@ import { getAllProductsService, createProductService, getProductByIdService, upd
 
 export async function getAllProductsController(req, res) {
     try {
-        const products = await getAllProductsService()
-        res.status(200).json(products);
+        let products = await getAllProductsService()
+        const { search, category } = req.query
+        if (search) {
+            products = products.filter(p => p.name.toLowerCase().includes(search.toLowerCase()))
+        }
+
+        if (category) {
+            products = products.filter(p => p.category.toLowerCase() === category.toLowerCase())
+        }
+
+        res.status(200).json(products)
     } catch (err) {
         console.error(err);
-        res.status(500).json({ message: "Failed to fetch products" });
+        res.status(500).json({ message: "Failed to fetch products" })
     }
 
 }
@@ -32,7 +41,7 @@ export async function createProductController(req, res) {
         res.status(201).json(newProduct)
     } catch (error) {
         console.log(error)
-        res.status(400).json({message: error.message})
+        res.status(400).json({ message: error.message })
 
     }
 }

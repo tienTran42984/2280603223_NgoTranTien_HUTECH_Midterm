@@ -1,25 +1,33 @@
 import { useEffect, useState } from "react";
 import { getProducts } from "../services/productService.js";
 import { useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 
 export function ProductList() {
     const [products, setProducts] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null);
     const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
 
     useEffect(() => {
-        fetchProducts()
-    }, []);
+        const category = searchParams.get("category")
+        fetchProducts(category)
+    }, [searchParams]);
 
     function handleView(id) {
         navigate(`/products/${id}`);
     }
 
-    async function fetchProducts() {
+    async function fetchProducts(category) {
         try {
             setLoading(true)
-            const data = await getProducts()
+            let data;
+            if (category) {
+                data = await getProducts(category);
+            } else {
+                data = await getProducts();
+            }
             setProducts(data);
         } catch (err) {
             setError("Failed to load products");
@@ -28,7 +36,7 @@ export function ProductList() {
         }
     }
 
-    function handleAdd(){
+    function handleAdd() {
         navigate("/products/add")
     }
 
